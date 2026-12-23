@@ -44,7 +44,8 @@ export const experience = [
   { org: 'ByteBoot', role: 'Software Developer', when: 'Jan 2024 – Aug 2024', where: 'Kochi, India', text: 'Guided 50+ students through 35+ ML and AI projects built in Django and Flask. Trained models with TensorFlow and scikit-learn, built OpenCV vision features and AI apps on open-source models, OpenAI and Groq (chatbots, a resume builder, a PDF reader), and built an e-commerce platform (DRF + React) and an ERP system. Deployed on AWS and Vercel.' },
   { org: 'Zion', role: 'Software Developer', when: 'Nov 2022 – Dec 2023', where: 'Kochi, India', text: 'Delivered an e-commerce platform, a token management system, an inventory and PDF quotation app, and many websites. Worked with clients from requirements through deployment, hosting and maintenance, owning both front end and back end and seeing each project through to production.' },
   { org: 'Kidadl', role: 'SEO Executive', when: 'Apr 2022 – Oct 2022', where: 'Remote, UK', text: 'Created and optimized content briefs to improve organic search rankings using Google Analytics, Search Console and Ahrefs.' },
-  { org: 'IES College of Engineering (KTU)', role: 'BTech, Computer Science & Engineering', when: '2018 – 2022', where: 'Thrissur, India', text: 'Certifications: Full Stack Web Development, React (Shape AI), Google Digital Marketing, SEO, and C/C++ (NIIT).' },
+  { org: 'IES College of Engineering (KTU)', role: 'BTech, Computer Science & Engineering', when: '2018 – 2022', where: 'Thrissur, India', text: 'Bachelor of Technology in Computer Science & Engineering under APJ Abdul Kalam Technological University (KTU).' },
+  { org: 'Courses alongside school and college', role: 'Certifications', when: '2016 – 2022', list: ['Full Stack Web Development · Safe Technologies · 2022', 'SEO · 2021', 'React · Shape AI · 2020', 'C / C++ · NIIT · 2016 – 2017'] },
 ];
 
 // img = filename in src/assets/work

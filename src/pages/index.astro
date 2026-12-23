@@ -158,8 +158,9 @@ const socials = [
           {experience.map((e, i) => (
             <article class="job glass spot" style={`--i:${i}`}>
               <header><h3>{e.role}</h3><span class="meta">{e.when}</span></header>
-              <div class="org">{e.org} · {e.where}</div>
-              <p>{e.text}</p>
+              <div class="org">{e.where ? `${e.org} · ${e.where}` : e.org}</div>
+              {e.text && <p>{e.text}</p>}
+              {e.list && <ul class="certs">{e.list.map((c) => <li>{c}</li>)}</ul>}
             </article>
           ))}
         </div>

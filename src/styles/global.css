@@ -210,6 +210,8 @@ section > .wrap > .eyebrow::before { content: "0" counter(sec); width: auto; hei
 .job .meta { color: var(--a2); font: 500 0.9rem var(--font-head); }
 .job .org { color: var(--muted); font-size: 0.95rem; margin-bottom: 10px; }
 .job p { color: var(--muted); }
+.job .certs { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; color: var(--muted); }
+.job .certs li::before { content: '✓'; color: var(--a1); margin-right: 10px; }
 
 /* ---------- work cards ---------- */
 .work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 24px; margin-top: 50px; }
@@ -293,6 +295,7 @@ footer { padding: 40px 0 50px; text-align: center; color: var(--muted); font-siz
   .mini h3 { font-size: 0.9rem; }
   .mini .meta span:last-child { display: none; }
   .job { padding: 24px; top: calc(90px + var(--i) * 12px); }
+  .job .certs { padding-bottom: 3.2rem; } /* keep the big card number clear of the list */
   .scroll-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
