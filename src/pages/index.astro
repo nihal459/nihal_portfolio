@@ -1,0 +1,519 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { profile, skills, services, experience, work, college } from '../data/site.js';
+import details from '../data/details.json'; // full write-ups from the old portfolio, keyed by project title
+
+const images = import.meta.glob('../assets/**/*.{png,jpg}', { eager: true, import: 'default' });
+const img = (dir, file) => {
+  const found = images[`../assets/${dir}/${file}`];
+  if (!found) throw new Error(`Missing image: ${dir}/${file}`);
+  return found;
+};
+
+const base = import.meta.env.BASE_URL;
+const cats = ['All', ...new Set(college.map((p) => p.cat))];
+const count = (c) => (c === 'All' ? college.length : college.filter((p) => p.cat === c).length);
+const marquee = ['Python', 'Django', 'React', 'Flask', 'Django REST', 'TensorFlow', 'OpenCV', 'AWS', 'Docker', 'PostgreSQL', 'C++', 'Flutter'];
+const ring1 = ['Python', 'Django', 'React', 'AWS', 'Flask', 'Docker'];
+const ring2 = ['ML', 'C++', 'SQL', 'REST'];
+const pos = (i, n) => {
+  const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+  return `left:${50 + 50 * Math.cos(a)}%;top:${50 + 50 * Math.sin(a)}%`;
+};
+const nav = [['about', 'About'], ['skills', 'Skills'], ['experience', 'Experience'], ['work', 'Work'], ['projects', 'Projects'], ['contact', 'Contact']];
+
+const icons = {
+  github: 'M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z',
+  linkedin: 'M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05a3.75 3.75 0 0 1 3.37-1.85c3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z',
+  instagram: 'M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16ZM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.13a5.9 5.9 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0Zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z',
+  mail: 'M2 4h20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v.5l10 6.25L22 6.5V6H2Zm20 2.85-9.47 5.92a1 1 0 0 1-1.06 0L2 8.85V18h20V8.85Z',
+};
+const socials = [
+  ['GitHub', profile.github, icons.github],
+  ['LinkedIn', profile.linkedin, icons.linkedin],
+  ['Instagram', profile.instagram, icons.instagram],
+  ['Email', `mailto:${profile.email}`, icons.mail],
+];
+---
+<Base title={`${profile.name} · ${profile.role}`} description={`Portfolio of ${profile.name}, ${profile.role} building web, mobile and AI-powered software with Django, React and Python.`}>
+  <div class="loader" aria-hidden="true">
+    <div class="loader-inner"><span class="loader-name">Nihal A.</span><span class="loader-count">0</span></div>
+  </div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"><span>View</span></div>
+
+  <nav class="nav glass" aria-label="Main">
+    <a href="#top" class="logo"><span class="grad-text">Nihal</span>.</a>
+    <ul id="menu">
+      {nav.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme" aria-label="Toggle light or dark theme">◐</button>
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu">☰</button>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <canvas class="particles" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div>
+          <span class="badge glass hero-in"><span class="dot"></span> Open to freelance & full-time work</span>
+          <h1>
+            <span class="line"><span>Hi, I'm</span></span>
+            <span class="line"><span class="grad-text scramble" aria-label={`${profile.name}.`}>{profile.name}.</span></span>
+          </h1>
+          <p class="role hero-in">I build <span class="typed" data-words="REST APIs & backends|ERP systems & dashboards|Django & React platforms|ML & computer vision tools">REST APIs & backends</span></p>
+          <p class="lead hero-in">{profile.role} based in {profile.location}. I take products from idea to deployment: APIs, dashboards, e-commerce, and AI features.</p>
+          <div class="hero-ctas hero-in">
+            <a class="btn primary magnetic" href="#work">View my work →</a>
+            <a class="btn magnetic" href={`${base}${profile.resume}`} target="_blank" rel="noopener">Download CV ↓</a>
+          </div>
+          <div class="socials hero-in">
+            {socials.map(([label, href, d]) => (
+              <a href={href} target={href.startsWith('mailto') ? undefined : '_blank'} rel="noopener" aria-label={label}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg></a>
+            ))}
+          </div>
+        </div>
+        <div class="orbit hero-in" aria-hidden="true">
+          <div class="ring">{ring1.map((t, i) => <span class="chip glass" style={pos(i, ring1.length)}>{t}</span>)}</div>
+          <div class="ring r2">{ring2.map((t, i) => <span class="chip glass" style={pos(i, ring2.length)}>{t}</span>)}</div>
+          <div class="code-card glass">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div><span class="k">class</span> <span class="f">Nihal</span>(Developer):</div>
+            <div>&nbsp;&nbsp;stack = [<span class="s">"Python"</span>,</div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"Django"</span>, <span class="s">"React"</span>]</div>
+            <div>&nbsp;&nbsp;<span class="k">def</span> <span class="f">build</span>(idea):</div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">return</span> <span class="s">"🚀 shipped"</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-hint" aria-hidden="true"></div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">{[...marquee, ...marquee].map((t) => <span>{t}</span>)}</div>
+    </div>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="wrap">
+        <span class="eyebrow reveal">About me</span>
+        <h2 class="title reveal">Code that solves <span class="grad-text">real problems</span>.</h2>
+        <div class="about-bento">
+          <div class="tile bio glass spot reveal">
+            {profile.bio.map((p) => <p class="words">{p}</p>)}
+          </div>
+          {profile.stats.map((s) => (
+            <div class="tile stat glass spot reveal"><b><span class="count" data-to={s.value}>{s.value}</span>{s.suffix}</b><span>{s.label}</span></div>
+          ))}
+          <div class="tile place glass spot reveal">
+            <span class="tile-label">📍 Based in</span>
+            <b>{profile.location.split(',')[0]}</b>
+            <span>{profile.location.split(', ').slice(1).join(', ')} · <span class="clock">GST</span></span>
+          </div>
+          <div class="tile now glass spot reveal">
+            <span class="tile-label"><span class="dot"></span> Currently</span>
+            <b>{experience[0].role}</b>
+            <span>{experience[0].org}</span>
+          </div>
+          <div class="tile stack glass spot reveal">
+            <span class="tile-label">⚡ Daily drivers</span>
+            <div class="pills">{['Python', 'Django', 'DRF', 'PostgreSQL', 'SQL', 'pytest', 'Docker', 'React'].map((s) => <span class="pill">{s}</span>)}</div>
+          </div>
+          <a class="tile cta-tile glass spot reveal" href="#contact">
+            <span class="tile-label">Have a project?</span>
+            <b>Let's talk <span aria-hidden="true">→</span></b>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills">
+      <div class="wrap">
+        <span class="eyebrow reveal">What I do</span>
+        <h2 class="title reveal">Services & <span class="grad-text">tech stack</span></h2>
+        <div class="bento">
+          {services.map((s) => (
+            <div class="service glass spot reveal"><div class="ic" aria-hidden="true">{s.icon}</div><h3>{s.title}</h3><p>{s.text}</p></div>
+          ))}
+        </div>
+        <div class="skill-groups">
+          {Object.entries(skills).map(([group, list]) => (
+            <div class="skill-group glass spot reveal"><h3>{group}</h3><div class="pills">{list.map((s) => <span class="pill">{s}</span>)}</div></div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience">
+      <div class="wrap">
+        <span class="eyebrow reveal">Journey</span>
+        <h2 class="title reveal">Experience & <span class="grad-text">education</span></h2>
+        <div class="timeline">
+          {experience.map((e, i) => (
+            <article class="job glass spot" style={`--i:${i}`}>
+              <header><h3>{e.role}</h3><span class="meta">{e.when}</span></header>
+              <div class="org">{e.org} · {e.where}</div>
+              <p>{e.text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENT WORK -->
+    <section id="work">
+      <div class="wrap">
+        <span class="eyebrow reveal">Selected work</span>
+        <h2 class="title reveal">Client <span class="grad-text">projects</span></h2>
+        <p class="lead reveal">Production software built for schools, clinics, retailers and resorts.</p>
+        <div class="work-grid">
+          {work.map((p, i) => (
+            <article class="card glass spot tilt reveal">
+              <div class="thumb">
+                <Image src={img('work', p.img)} alt={`Screenshot of ${p.title}`} width={720} loading="lazy" />
+                {p.ongoing && <span class="flag">● In progress</span>}
+              </div>
+              <div class="body">
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+                <div class="tags">{p.tags.map((t) => <span>{t}</span>)}</div>
+                <div class="card-actions">
+                  <button class="more" data-detail={'w' + i} data-title={p.title} data-meta={p.tags.join(' · ')}>Read more</button>
+                  {p.link
+                    ? <a class="cta" href={p.link} target="_blank" rel="noopener">{p.linkLabel || 'Visit site'} <span aria-hidden="true">↗</span></a>
+                    : <span class="cta muted">🔒 Private project</span>}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLEGE PROJECTS -->
+    <section id="projects">
+      <div class="wrap">
+        <span class="eyebrow reveal">Lab</span>
+        <h2 class="title reveal">Academic & <span class="grad-text">R&D projects</span></h2>
+        <p class="lead reveal">{college.length} projects I built and mentored across machine learning, AI, blockchain, security and mobile. Click a card for details.</p>
+        <div class="filters reveal" role="group" aria-label="Filter projects">
+          {cats.map((c, i) => <button data-filter={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}<small>{count(c)}</small></button>)}
+        </div>
+        <div class="college-grid">
+          {college.map((p, i) => (
+            <button class="mini glass" data-cat={p.cat} data-detail={'c' + i} data-title={p.title} data-meta={p.stack + ' · ' + p.cat} data-link={p.link}>
+              <div class="thumb"><Image src={img('college', p.img)} alt="" width={720} loading="lazy" /></div>
+              <div class="body">
+                <h3>{p.title}</h3>
+                <div class="meta"><span>{p.stack}</span><span>{p.cat}</span></div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+      <dialog class="modal" id="modal" aria-labelledby="modal-title" data-lenis-prevent>
+        <button class="icon-btn close" id="modal-close" aria-label="Close">✕</button>
+        <img id="modal-img" alt="" />
+        <div class="body">
+          <span class="eyebrow" id="modal-meta"></span>
+          <h3 id="modal-title"></h3>
+          <div id="modal-text" class="detail"></div>
+          <a id="modal-link" class="btn primary modal-link" target="_blank" rel="noopener" hidden>Open live app <span aria-hidden="true">↗</span></a>
+        </div>
+      </dialog>
+      {[...work.map((p, i) => ['w' + i, p]), ...college.map((p, i) => ['c' + i, p])].map(([id, p]) => (
+        <template id={id}>
+          {details[p.title].map((b) =>
+            b.ul ? <ul>{b.ul.map((li) => <li>{li}</li>)}</ul>
+            : b.p.endsWith(':') ? <h4>{b.p}</h4>
+            : <p>{b.p}</p>)}
+        </template>
+      ))}
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="wrap">
+        <div class="contact-card glass spot reveal">
+          <span class="eyebrow">Contact</span>
+          <h2 class="title">Let's build <span class="grad-text">something great</span>.</h2>
+          <p class="lead">Have a project in mind or want to hire me? My inbox is always open.</p>
+          <div class="contact-links">
+            <a class="btn primary magnetic" href={`mailto:${profile.email}`}>✉ {profile.email}</a>
+            <a class="btn magnetic" href={profile.linkedin} target="_blank" rel="noopener">Connect on LinkedIn ↗</a>
+          </div>
+          <div class="socials">
+            {socials.map(([label, href, d]) => (
+              <a href={href} target={href.startsWith('mailto') ? undefined : '_blank'} rel="noopener" aria-label={label}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg></a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>© {new Date().getFullYear()} {profile.name} · Built with Astro & GSAP</footer>
+</Base>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { Flip } from 'gsap/Flip';
+  import Lenis from 'lenis';
+  gsap.registerPlugin(ScrollTrigger, Flip);
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(pointer: fine)').matches;
+  let particles = null;
+  let lenis = null;
+
+  // ---------- theme & menu ----------
+  $('#theme').addEventListener('click', () => {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = next;
+    localStorage.setItem('theme', next);
+    particles?.setColor();
+  });
+  const nav = $('.nav'), menuBtn = $('#menu-btn');
+  const setMenu = (open) => { nav.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', open); };
+  menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  $$('#menu a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+
+  // ---------- live local time (Dubai) ----------
+  const clock = $('.clock');
+  const tickClock = () => (clock.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit' }) + ' GST');
+  tickClock(); setInterval(tickClock, 30000);
+
+  // ---------- project filters (Flip) ----------
+  const minis = $$('.mini');
+  $$('.filters button').forEach((btn) => btn.addEventListener('click', () => {
+    $$('.filters button').forEach((b) => b.setAttribute('aria-pressed', b === btn));
+    const f = btn.dataset.filter;
+    const state = Flip.getState(minis);
+    minis.forEach((m) => (m.hidden = f !== 'All' && m.dataset.cat !== f));
+    if (reduced) return;
+    Flip.from(state, {
+      duration: 0.6, ease: 'power3.inOut', absolute: true, scale: true,
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.5 }),
+      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.85, duration: 0.4 }),
+      onComplete: () => ScrollTrigger.refresh(),
+    });
+  }));
+
+  // ---------- project modal ----------
+  const modal = $('#modal');
+  $$('[data-detail]').forEach((el) => el.addEventListener('click', () => {
+    const pic = $('img', el.closest('.card, .mini'));
+    $('#modal-img').src = pic.currentSrc || pic.src;
+    $('#modal-title').textContent = el.dataset.title;
+    $('#modal-meta').textContent = el.dataset.meta;
+    const link = $('#modal-link');
+    link.hidden = !el.dataset.link;
+    if (el.dataset.link) link.href = el.dataset.link;
+    $('#modal-text').replaceChildren(document.getElementById(el.dataset.detail).content.cloneNode(true));
+    modal.showModal();
+    modal.scrollTop = 0;
+    lenis?.stop();
+  }));
+  // the whole client card opens its details (the "View" bubble promises this); links inside keep their own behaviour
+  $$('.card').forEach((card) => card.addEventListener('click', (e) => {
+    if (!e.target.closest('a, .more')) $('.more', card).click();
+  }));
+  $('#modal-close').addEventListener('click', () => modal.close());
+  modal.addEventListener('click', (e) => e.target === modal && modal.close());
+  modal.addEventListener('close', () => lenis?.start());
+
+  // ---------- button ripple ----------
+  $$('.btn').forEach((b) => b.addEventListener('pointerdown', (e) => {
+    const r = b.getBoundingClientRect();
+    const s = document.createElement('span');
+    s.className = 'ripple';
+    s.style.left = `${e.clientX - r.left}px`;
+    s.style.top = `${e.clientY - r.top}px`;
+    b.append(s);
+    s.addEventListener('animationend', () => s.remove());
+  }));
+
+  // ---------- typed roles ----------
+  const typed = $('.typed');
+  const words = typed.dataset.words.split('|');
+  const startTyping = () => {
+    let w = 0, i = words[0].length, deleting = true;
+    const tick = () => {
+      const word = words[w];
+      i += deleting ? -1 : 1;
+      typed.textContent = word.slice(0, i);
+      let delay = deleting ? 35 : 70;
+      if (!deleting && i === word.length) { deleting = true; delay = 1800; }
+      else if (deleting && i === 0) { deleting = false; w = (w + 1) % words.length; delay = 300; }
+      setTimeout(tick, delay);
+    };
+    setTimeout(tick, 2000);
+  };
+
+  // ---------- text scramble ----------
+  const GLYPHS = '!<>-_\\/[]{}=+*^?#ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const scramble = (el) => {
+    const final = el.dataset.final || (el.dataset.final = el.textContent);
+    let frame = 0;
+    const total = 28;
+    cancelAnimationFrame(el._raf);
+    const step = () => {
+      const done = Math.floor((frame / total) * final.length);
+      el.textContent = [...final].map((ch, i) => (i < done || ch === ' ' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+      if (frame++ < total) el._raf = requestAnimationFrame(step);
+      else el.textContent = final;
+    };
+    step();
+  };
+  const nameEl = $('.scramble');
+
+  if (reduced) {
+    $('.loader').remove();
+  } else {
+    // ---------- smooth scroll (Lenis) driven by GSAP's ticker so ScrollTrigger stays in sync ----------
+    lenis = new Lenis({ anchors: { offset: -80 }, lerp: 0.1 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+
+    // ---------- horizontal project gallery (desktop). Created first: pinning shifts every later trigger ----------
+    gsap.matchMedia().add('(min-width: 900px)', () => {
+      const section = $('#work'), track = $('.work-grid');
+      section.classList.add('h-scroll');
+      const dist = () => track.scrollWidth - $('.wrap', section).clientWidth;
+      gsap.to(track, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: { trigger: section, start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+      });
+      return () => section.classList.remove('h-scroll');
+    });
+
+    // ---------- active nav link ----------
+    $$('#menu a').forEach((a) => ScrollTrigger.create({
+      trigger: a.hash, start: 'top center', end: 'bottom center',
+      onToggle: (self) => a.classList.toggle('active', self.isActive),
+    }));
+
+    // ---------- preloader → hero intro ----------
+    const intro = gsap.timeline({ paused: true, defaults: { ease: 'power4.out' } })
+      .from('.hero h1 .line > span', { yPercent: 110, duration: 1.2, stagger: 0.12 })
+      .add(() => scramble(nameEl), 0.2)
+      .from('.hero-in', { opacity: 0, y: 30, duration: 1, stagger: 0.1 }, '-=0.8')
+      .from('.orbit .chip', { opacity: 0, scale: 0, duration: 0.6, stagger: 0.05, ease: 'back.out(2)' }, '-=0.6')
+      .from('.particles', { opacity: 0, duration: 2 }, 0);
+    const counter = { v: 0 };
+    gsap.timeline()
+      .to(counter, { v: 100, duration: 1.3, ease: 'power2.inOut', onUpdate: () => ($('.loader-count').textContent = Math.round(counter.v)) })
+      .to('.loader', { clipPath: 'inset(0 0 100% 0)', duration: 0.8, ease: 'power4.inOut' })
+      .add(() => { $('.loader').remove(); intro.play(); startTyping(); }, '-=0.35');
+    nameEl.addEventListener('pointerenter', () => scramble(nameEl));
+
+    // ---------- 3D particles (lazy: Three.js loads after first paint) ----------
+    import('../scripts/particles.js').then((m) => (particles = m.startParticles($('.particles')))).catch(() => $('.particles').remove());
+
+    // scroll progress + orbit parallax
+    gsap.to('.progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
+    gsap.to('.orbit', { yPercent: 20, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+    // ---------- reveals ----------
+    ScrollTrigger.batch('.reveal', {
+      start: 'top 88%', once: true,
+      onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out' }),
+    });
+
+    // ---------- image clip-path reveal ----------
+    gsap.set('.thumb', { clipPath: 'inset(100% 0% 0% 0%)' });
+    gsap.set('.thumb img', { scale: 1.35 });
+    ScrollTrigger.batch('.thumb', {
+      start: 'top 92%', once: true,
+      onEnter: (els) => {
+        gsap.to(els, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, stagger: 0.07, ease: 'power4.out' });
+        gsap.to(els.map((e) => $('img', e)), { scale: 1, duration: 1.6, stagger: 0.07, ease: 'power3.out', clearProps: 'transform' });
+      },
+    });
+
+    // ---------- word-by-word reveal in the About bio ----------
+    $$('.words').forEach((p) => {
+      const walk = (node) => [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((w) => frag.append(/\S/.test(w) ? Object.assign(document.createElement('span'), { className: 'w', textContent: w }) : w));
+          n.replaceWith(frag);
+        } else walk(n);
+      });
+      walk(p);
+    });
+    gsap.fromTo('.bio .w', { opacity: 0.15 }, { opacity: 1, stagger: 0.04, ease: 'none', scrollTrigger: { trigger: '.bio', start: 'top 80%', end: 'bottom 45%', scrub: true } });
+
+    // ---------- stacking experience cards: each card shrinks as the next one slides over it ----------
+    const jobs = $$('.job');
+    jobs.slice(0, -1).forEach((job, i) => {
+      gsap.to(job, { scale: 0.92, '--d': 1, ease: 'none', scrollTrigger: { trigger: jobs[i + 1], start: 'top 85%', end: 'top 25%', scrub: true } });
+    });
+
+    // ---------- counters ----------
+    $$('.count').forEach((el) => {
+      const obj = { v: 0 };
+      gsap.to(obj, { v: +el.dataset.to, duration: 2, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true }, onUpdate: () => (el.textContent = Math.round(obj.v)) });
+    });
+
+    if (finePointer) {
+      root.classList.add('has-cursor');
+
+      // ring + glow decorate the real (OS-drawn, lag-free) pointer; R = half the glow box size in CSS
+      const ring = $('.cursor-ring'), glow = $('.cursor-glow'), R = 260;
+      const rx = gsap.quickSetter(ring, 'x', 'px'), ry = gsap.quickSetter(ring, 'y', 'px');
+      addEventListener('pointermove', (e) => {
+        const x = e.clientX, y = e.clientY;
+        rx(x); ry(y);
+        // move a small glow box instead of repainting a full-screen mask; shift its grid so lines stay aligned with the page grid
+        glow.style.transform = `translate(${x - R}px, ${y - R}px)`;
+        glow.style.backgroundPosition = `0 0, ${R - x}px ${R - y}px, ${R - x}px ${R - y}px`;
+      });
+      document.addEventListener('pointerover', (e) => {
+        const view = e.target.closest('.card, .mini');
+        const link = e.target.closest('a, button');
+        ring.classList.toggle('is-view', !!view);
+        ring.classList.toggle('is-link', !view && !!link);
+      });
+      document.addEventListener('pointerleave', () => gsap.to([ring, glow], { opacity: 0 }));
+      document.addEventListener('pointerenter', () => gsap.to([ring, glow], { opacity: 1 }));
+
+      // spotlight inside cards
+      $$('.spot').forEach((el) => el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        el.style.setProperty('--my', `${e.clientY - r.top}px`);
+      }));
+
+      // 3D tilt on client cards
+      $$('.tilt').forEach((el) => {
+        el.addEventListener('pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+          gsap.to(el, { rotateY: x * 8, rotateX: -y * 8, transformPerspective: 900, duration: 0.4 });
+        });
+        el.addEventListener('pointerleave', () => gsap.to(el, { rotateX: 0, rotateY: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' }));
+      });
+
+      // magnetic buttons
+      $$('.magnetic').forEach((el) => {
+        el.addEventListener('pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.3, y: (e.clientY - r.top - r.height / 2) * 0.4, duration: 0.3 });
+        });
+        el.addEventListener('pointerleave', () => gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' }));
+      });
+    }
+  }
+</script>
