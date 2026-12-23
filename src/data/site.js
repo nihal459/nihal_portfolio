@@ -1,6 +1,6 @@
 export const profile = {
   name: 'Nihal A',
-  role: 'Full Stack Developer',
+  role: 'Software Engineer',
   location: 'Dubai, United Arab Emirates',
   email: 'nihalonline24@gmail.com',
   github: 'https://github.com/nihal459',
@@ -8,9 +8,11 @@ export const profile = {
   instagram: 'https://www.instagram.com/being_nihal_',
   resume: 'Nihal_Resume_2025.pdf',
   bio: [
-    "I'm a full stack developer with 4 years of experience. I build backend services and REST APIs with Django and Django REST Framework on PostgreSQL and MySQL, and the React front ends that sit on top of them. Since April 2025 I've been in Dubai at Binghalib Group, where I own ERP modules end to end, from the API layer to the dashboards the business runs on, and take my own work through testing to production.",
-    "I'm comfortable with SQL beyond the ORM: multi-table joins, aggregation, indexing and query optimization. I write pytest coverage for what I build.",
-    'Before Dubai I built e-commerce, billing, inventory and PDF quotation systems for clients in Kochi, mentored 50+ students through ML and AI projects, and spent seven months writing a sonar classification module in C and C++ for an Indian Navy submarine project.',
+    "I'm a Software Engineer with 4+ years of experience designing, developing and deploying software across enterprise systems, manufacturing, e-commerce and AI/ML applications.",
+    'My core expertise is in Python, Django, Django REST Framework, React and PostgreSQL. At Binghalib Group in Dubai, I work on enterprise ERP systems, developing and maintaining modules, optimizing database queries, building REST APIs and improving internal business workflows. I take ownership of solutions from understanding requirements through development, testing and production deployment.',
+    'Previously, I worked on diverse software projects, including e-commerce platforms, inventory management, billing systems, PDF quotation tools and client-facing web applications. I also contributed to a defence-related sonar classification project using C and C++ at Bharat Electronics Limited.',
+    'Beyond development, I enjoy understanding how businesses operate, identifying process inefficiencies and translating those challenges into practical technology solutions.',
+    "I'm currently expanding my expertise in AI engineering, intelligent automation, cloud infrastructure and enterprise system architecture, with a focus on building solutions that create measurable business impact.",
   ],
   stats: [
     { value: 4, suffix: '+', label: 'Years building software' },
