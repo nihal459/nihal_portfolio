@@ -22,15 +22,16 @@ export const profile = {
 };
 
 export const skills = {
-  Languages: ['Python', 'JavaScript', 'C', 'C++', 'SQL', 'HTML', 'CSS'],
-  'Backend & APIs': ['Django', 'Django REST Framework', 'Flask', 'REST API design'],
-  Frontend: ['React', 'Vite', 'Bootstrap', 'AJAX'],
+  Programming: ['Python', 'JavaScript', 'C', 'C++', 'SQL'],
+  'Backend Engineering': ['Django', 'Django REST Framework', 'Flask', 'REST API Design'],
+  'Frontend Engineering': ['React', 'Vite', 'Bootstrap', 'AJAX', 'HTML', 'CSS'],
   Databases: ['PostgreSQL', 'MySQL', 'SQLite', 'MongoDB', 'Neon (serverless Postgres)'],
-  SQL: ['Joins', 'Aggregation', 'Indexing', 'Query optimization'],
-  Testing: ['pytest', 'Django test framework'],
-  'DevOps & Deployment': ['Docker', 'Nginx', 'Gunicorn', 'AWS (EC2, S3)', 'PythonAnywhere', 'Vercel', 'Cloudflare', 'Cloudinary', 'Git', 'Bitbucket', 'Linux'],
-  'AI / ML': ['TensorFlow', 'scikit-learn', 'OpenCV', 'OpenAI', 'Groq'],
-  Other: ['WordPress', 'Tkinter'],
+  'Database Engineering': ['Query Optimization', 'Indexing', 'Joins', 'Aggregation'],
+  Testing: ['pytest', 'Django Test Framework'],
+  'Cloud & DevOps': ['Docker', 'AWS EC2', 'S3', 'Nginx', 'Gunicorn', 'Linux', 'Vercel', 'Cloudflare', 'Cloudinary', 'PythonAnywhere'],
+  'AI & Machine Learning': ['TensorFlow', 'scikit-learn', 'OpenCV'],
+  'Generative AI': ['OpenAI API', 'Groq', 'AI Application Integration'],
+  Other: ['WordPress', 'Tkinter', 'Git', 'Bitbucket'],
 };
 
 export const services = [
